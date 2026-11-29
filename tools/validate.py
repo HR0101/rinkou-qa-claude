@@ -20,7 +20,7 @@
 - check_coverage.py の --min-open-share が，答えが「はい」で始まる質問ばかりのときに
   説明してもらう質問の不足を見つけること
 - check_coverage.py の --sentences が，手順の文と理由が書かれていない文に印を付けること
-- check_coverage.py の --sentences が，実際に聞かれやすい型（命名，仮定，評価語，列挙）の文に印を付けること
+- check_coverage.py の --sentences が，実際に聞かれやすい型（命名，仮定，評価語，列挙，削減，限定）の文に印を付けること
 - check_coverage.py の --min-deep-per-page が，考えて答える質問（〔組み合わせ〕などの印）の不足を見つけること
 - check_coverage.py の --require-intent が，「意図：」「言い換え：」の行が欠けた質問を見つけること
 - check_coverage.py の --no-headings が見出しの検査を省くこと，小見出し（####）の「レベル2」などの語でレベルが
@@ -384,12 +384,14 @@ def checkQuestionCounts(tmp: Path, sourceText: str, fullNote: str) -> None:
     fail("check_coverage.py の --sentences が，理由のある文やステップ幅の文にまで印を付けている")
   types = (
     "電力が半分になる周波数を半電力点と呼ぶ．入力を加える時点でエネルギーを蓄えていないものとする．"
-    "これは最も重要な性質である．広義定常は二つの性質で定まる．信号は直交する．\n"
+    "これは最も重要な性質である．広義定常は二つの性質で定まる．信号は直交する．"
+    "相関器は二つで済む．すべての信号が直交するわけではない．\n"
   )
   typed = runCoverageProcess(types, fullNote, tmp, "--sentences").stdout
   expected = (
     ("p.1-01 〔命名〕", "〔命名〕"), ("p.1-02 〔仮定〕", "〔仮定〕"),
     ("p.1-03 〔評価語〕", "〔評価語〕"), ("p.1-04 〔列挙〕", "〔列挙〕"),
+    ("p.1-06 〔削減〕", "〔削減〕"), ("p.1-07 〔限定〕", "〔限定〕"),
   )
   for prefix, mark in expected:
     if prefix not in typed:
