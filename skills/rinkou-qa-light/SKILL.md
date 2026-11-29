@@ -62,7 +62,7 @@ description: 書籍輪講・ゼミ発表の準備で，ほかの人の発表回�
 - `references/`：作り方（[peer-questions.md](references/peer-questions.md)，[checklist.md](references/checklist.md)，[real-questions.md](references/real-questions.md)，[source-format.md](references/source-format.md)）
 - `templates/`：ノートのひな形（[peer-questions.md](templates/peer-questions.md)，[peer-reverse-qa_source.txt](templates/peer-reverse-qa_source.txt)，[session-memo.md](templates/session-memo.md)）
 - `scripts/build_qa.py`：元データから「## 想定質問」節を組み立てて差し替える．元データの先頭に `%levels 5` と書くと5段階の索引を作る
-- `scripts/check_coverage.py`：解説を作らないノートでは `--no-headings` を付け，式・図の見出しの検査を省く．`--qa` で問数とレベルの配分が目安に届いているか，`--sentences` で資料の文の一覧（手順，理由なし，命名，仮定，評価語，列挙の印）を出す．`--quality` で点検候補を出す
+- `scripts/check_coverage.py`：解説を作らないノートでは `--no-headings` を付け，式・図の見出しの検査を省く．`--qa` で問数とレベルの配分が目安に届いているか，`--sentences` で資料の文の一覧（手順，理由なし，命名，仮定，評価語，列挙，削減，限定の印）を出す．`--quality` で点検候補を出す
 - `examples/`：想定質問の元データの実例（[Kadai20261013_source.txt](examples/Kadai20261013_source.txt)）
 
 ## 逆質問の作り方

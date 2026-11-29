@@ -9,7 +9,7 @@
 --quality を付けると，質問一つ一つの品質を点検する候補（重複，二つ以上聞いている，長すぎる，
 漠然としている，考えて答える質問の答えに根拠がない）を一覧にする（終了コードには影響しない）．
 --sentences は資料の文を番号付きで書き出し，手順の文，理由が書かれていない文，実際に聞かれやすい型
-（命名，仮定，評価語，列挙）の文に印を付ける．
+（命名，仮定，評価語，列挙，削減，限定）の文に印を付ける．
 
 使い方:
   python3 check_coverage.py 資料.pdf ノート.md
@@ -106,6 +106,12 @@ NAMING_MARK = "〔命名〕"
 ASSUMPTION_MARK = "〔仮定〕"
 EVALUATION_MARK = "〔評価語〕"
 ENUMERATION_MARK = "〔列挙〕"
+# 事前に送られた発表者への質問で来た型．「なぜ減らせるか・数を増やしても同じか」と
+# 「どんな条件で外れ，外れると何が起きるか」に当たる文に印を付ける
+REDUCTION_WORDS = re.compile(r"減らせ|減らすことができ|削減|削除|省[いくけ略]|で済[むみ]|だけでよ|少なくてよ")
+LIMITATION_WORDS = re.compile(r"わけではな|とは限らな|必ずしも|に限り|に限って|に限られ")
+REDUCTION_MARK = "〔削減〕"
+LIMITATION_MARK = "〔限定〕"
 MULTI_SPACE = re.compile(r"\s{2,}")
 
 
@@ -486,7 +492,7 @@ def reportQuestionCounts(args, sourceText, inSource, ignored):
 def sentenceMarks(sentence):
   """文に付ける印を返す．
 
-  手順の文，理由が書かれていない文，実際に聞かれやすい型（命名，仮定，評価語，列挙）の文に付ける．
+  手順の文，理由が書かれていない文，実際に聞かれやすい型（命名，仮定，評価語，列挙，削減，限定）の文に付ける．
   """
   marks = ""
   if STEP_WORDS.search(sentence):
@@ -494,7 +500,8 @@ def sentenceMarks(sentence):
   if NEED_WORDS.search(sentence) and not REASON_WORDS.search(sentence):
     marks += NO_REASON_MARK
   for pattern, mark in ((NAMING_WORDS, NAMING_MARK), (ASSUMPTION_WORDS, ASSUMPTION_MARK),
-                        (EVALUATION_WORDS, EVALUATION_MARK), (ENUMERATION_WORDS, ENUMERATION_MARK)):
+                        (EVALUATION_WORDS, EVALUATION_MARK), (ENUMERATION_WORDS, ENUMERATION_MARK),
+                        (REDUCTION_WORDS, REDUCTION_MARK), (LIMITATION_WORDS, LIMITATION_MARK)):
     if pattern.search(sentence):
       marks += mark
   return marks
@@ -507,7 +514,8 @@ def printSentences(sourceText):
   """
   pages = [page for page in sourceText.split("\f") if page.strip()]
   total = steps = noReasons = 0
-  typeCounts = {NAMING_MARK: 0, ASSUMPTION_MARK: 0, EVALUATION_MARK: 0, ENUMERATION_MARK: 0}
+  typeCounts = {NAMING_MARK: 0, ASSUMPTION_MARK: 0, EVALUATION_MARK: 0, ENUMERATION_MARK: 0,
+                REDUCTION_MARK: 0, LIMITATION_MARK: 0}
   for pageIndex, page in enumerate(pages, start=1):
     flat = CJK_GAP.sub("", " ".join(line.strip() for line in page.splitlines() if line.strip()))
     flat = MULTI_SPACE.sub(" ", flat)
@@ -527,6 +535,8 @@ def printSentences(sourceText):
   print(f"{ASSUMPTION_MARK}{typeCounts[ASSUMPTION_MARK]}文：「〜とするのは，なぜですか」「置かないと何が変わりますか」を立てる")
   print(f"{EVALUATION_MARK}{typeCounts[EVALUATION_MARK]}文：「〜が重要（最も一般的）なのは，なぜですか」を立て，一言版の答えも用意する")
   print(f"{ENUMERATION_MARK}{typeCounts[ENUMERATION_MARK]}文：「どのような〇つの条件ですか」に，数と名前を言えるよう一覧にする")
+  print(f"{REDUCTION_MARK}{typeCounts[REDUCTION_MARK]}文：「なぜ減らせる（省ける）のですか」「数を増やしても同じですか」を立て，何が失われないかを式で言う")
+  print(f"{LIMITATION_MARK}{typeCounts[LIMITATION_MARK]}文：「どんな場合に外れますか」「外れると何が起きますか」を立てる")
   print("型の詳しい作り方は references/real-questions.md")
 
 
